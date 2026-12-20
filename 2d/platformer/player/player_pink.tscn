@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="1_base"]
+[ext_resource type="Script" path="res://player/player_pink.gd" id="2_pink"]
+[ext_resource type="Texture2D" path="res://player/robot_pink_placeholder.webp" id="3_pink_texture"]
+[ext_resource type="PackedScene" path="res://player/sword.tscn" id="4_sword"]
+
+[node name="PlayerPink" instance=ExtResource("1_base")]
+script = ExtResource("2_pink")
+character_texture = ExtResource("3_pink_texture")
+
+[node name="Sword" parent="." instance=ExtResource("4_sword")]
+position = Vector2(0, -14)
