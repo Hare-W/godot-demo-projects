@@ -66,8 +66,8 @@ func try_switch() -> bool:
 		return false
 
 	var physics_state: Dictionary = previous_player.capture_physics_state()
-	previous_player.suspend()
 	next_player.activate_from_state(physics_state)
+	previous_player.suspend()
 	_active_index = next_index
 	active_player = next_player
 	_cooldown_timer.start(switch_cooldown)
