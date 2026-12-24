@@ -1,11 +1,11 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://dhkbt4kx18b8x"]
 
-[ext_resource type="Script" path="res://player/sword.gd" id="1_sword"]
+[ext_resource type="Script" uid="uid://gy2pwi2qr1au" path="res://player/sword.gd" id="1_sword"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sword"]
 size = Vector2(78, 86)
 
-[node name="Sword" type="Area2D"]
+[node name="Sword" type="Area2D" unique_id=707154084]
 visible = false
 z_index = 4
 collision_layer = 0
@@ -14,30 +14,30 @@ monitoring = false
 monitorable = false
 script = ExtResource("1_sword")
 
-[node name="Pivot" type="Node2D" parent="."]
+[node name="Pivot" type="Node2D" parent="." unique_id=2084911707]
 rotation = -1.15
 
-[node name="Grip" type="Polygon2D" parent="Pivot"]
+[node name="Grip" type="Polygon2D" parent="Pivot" unique_id=1058206266]
 color = Color(0.45, 0.2, 0.32, 1)
 polygon = PackedVector2Array(0, -3.5, 13, -3.5, 13, 3.5, 0, 3.5)
 
-[node name="Guard" type="Polygon2D" parent="Pivot"]
+[node name="Guard" type="Polygon2D" parent="Pivot" unique_id=630963091]
 color = Color(1, 0.82, 0.46, 1)
 polygon = PackedVector2Array(10, -11, 17, -11, 17, 11, 10, 11)
 
-[node name="Blade" type="Polygon2D" parent="Pivot"]
+[node name="Blade" type="Polygon2D" parent="Pivot" unique_id=1494903539]
 color = Color(1, 0.62, 0.82, 1)
 polygon = PackedVector2Array(15, -6, 55, -4.5, 84, 0, 55, 4.5, 15, 6)
 
-[node name="Highlight" type="Polygon2D" parent="Pivot"]
+[node name="Highlight" type="Polygon2D" parent="Pivot" unique_id=838928671]
 color = Color(1, 0.92, 0.97, 0.9)
 polygon = PackedVector2Array(20, -2, 55, -1.5, 75, 0, 55, 0.7, 20, 1.2)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1440950764]
 position = Vector2(43, 0)
 shape = SubResource("RectangleShape2D_sword")
 disabled = true
 
-[node name="Cooldown" type="Timer" parent="."]
+[node name="Cooldown" type="Timer" parent="." unique_id=2124318928]
 wait_time = 0.35
 one_shot = true

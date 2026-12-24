@@ -231,10 +231,6 @@ limit_top = -250
 limit_right = 1425
 limit_bottom = 690
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1531075157]
-position = Vector2(0, -14)
-shape = SubResource("11")
-
 [node name="Jump" type="AudioStreamPlayer2D" parent="." unique_id=2076416565]
 stream = ExtResource("5")
 volume_db = -3.0
@@ -267,3 +263,20 @@ position = Vector2(1870, 564)
 scale = Vector2(2, 2)
 action = "shoot"
 visibility_mode = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2135487481]
+position = Vector2(-4.5474735e-13, -11.250002)
+scale = Vector2(0.99999946, 0.99999946)
+shape = SubResource("11")
+
+[node name="Area2D" type="Area2D" parent="." unique_id=318309755]
+collision_layer = 32
+collision_mask = 64
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1531075157]
+position = Vector2(3.8146964e-06, -11.249998)
+scale = Vector2(0.99999976, 0.99999976)
+shape = SubResource("11")
+
+[connection signal="area_entered" from="Area2D" to="." method="_on_area_2d_area_entered"]
+[connection signal="area_exited" from="Area2D" to="." method="_on_area_2d_area_exited"]

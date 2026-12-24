@@ -4,6 +4,7 @@ extends Node
 
 @onready var _pause_menu := $InterfaceLayer/PauseMenu as PauseMenu
 
+@onready var enemy = $Level/Enemies/Enemy8
 
 func _unhandled_input(input_event: InputEvent) -> void:
 	if input_event.is_action_pressed(&"toggle_fullscreen"):
@@ -23,3 +24,11 @@ func _unhandled_input(input_event: InputEvent) -> void:
 		else:
 			_pause_menu.close()
 		get_tree().root.set_input_as_handled()
+
+
+func _on_ready() -> void:
+	enemy.died.connect(_on_enemy_health_changed)
+	pass # Replace with function body.
+
+func _on_enemy_health_changed(enemy: Enemy):
+	print("enemy health changed")

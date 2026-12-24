@@ -3,9 +3,9 @@
 [ext_resource type="Script" uid="uid://bucsl5avrup6l" path="res://game_splitscreen.gd" id="1_60qgt"]
 [ext_resource type="PackedScene" uid="uid://bw4o5bonstovl" path="res://gui/pause_menu_splitscreen.tscn" id="2_xkexm"]
 [ext_resource type="PackedScene" uid="uid://cygtqanamu68e" path="res://level/level.tscn" id="3_e0nyr"]
-[ext_resource type="PackedScene" path="res://player/player_blue.tscn" id="4_8j0va"]
-[ext_resource type="PackedScene" path="res://player/player_pink.tscn" id="6_pink"]
+[ext_resource type="PackedScene" uid="uid://d2yl6e4oqvxib" path="res://player/player_blue.tscn" id="4_8j0va"]
 [ext_resource type="PackedScene" uid="uid://bbl6yrj1g5jgi" path="res://level/background/parallax_background.tscn" id="5_47vt4"]
+[ext_resource type="PackedScene" path="res://player/player_pink.tscn" id="6_pink"]
 
 [sub_resource type="Gradient" id="Gradient_77njx"]
 

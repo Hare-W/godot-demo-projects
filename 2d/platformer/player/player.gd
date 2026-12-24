@@ -6,7 +6,7 @@ signal coin_collected()
 signal health_changed(current_health: int, maximum_health: int)
 
 const WALK_SPEED = 300.0
-const ACCELERATION_SPEED = WALK_SPEED * 6.0
+const ACCELERATION_SPEED = WALK_SPEED * 12
 const JUMP_VELOCITY = -725.0
 ## Maximum speed at which the player can fall.
 const TERMINAL_VELOCITY = 700
@@ -19,6 +19,12 @@ const TERMINAL_VELOCITY = 700
 ## player_pink.tscn uses this with a generated pink placeholder sheet.
 @export var character_texture: Texture2D
 @export var max_health: int = 100
+
+@export_group("Taking Damage")
+@export var hurt_invulnerability: float = 1.0
+@export var knockback_horizontal_speed: float = 380.0
+@export var knockback_upward_speed: float = 420.0
+@export var knockback_control_lock: float = 0.25
 
 @onready var platform_detector := $PlatformDetector as RayCast2D
 @onready var animation_player := $AnimationPlayer as AnimationPlayer
@@ -34,6 +40,12 @@ var _inherited_on_floor: bool = false
 var _default_collision_layer: int = 0
 var _default_collision_mask: int = 0
 var _body_shapes: Array[CollisionShape2D] = []
+var _hurtbox: Area2D
+var _hurtbox_shape: CollisionShape2D
+var _invulnerability_left: float = 0.0
+var _knockback_lock_left: float = 0.0
+var _is_knockback := false
+var overlapping_enemies: Array[Enemy] = []
 
 
 func _ready() -> void:
@@ -43,11 +55,21 @@ func _ready() -> void:
 	for child in get_children():
 		if child is CollisionShape2D:
 			_body_shapes.append(child as CollisionShape2D)
+	_hurtbox = get_node_or_null(^"Area2D") as Area2D
+	if _hurtbox != null:
+		_hurtbox_shape = _hurtbox.get_node_or_null(^"CollisionShape2D") as CollisionShape2D
 	if character_texture != null:
 		sprite.texture = character_texture
 
 
 func _physics_process(delta: float) -> void:
+	for enemy in overlapping_enemies:
+		if enemy.is_alive():
+			if take_hit(enemy.global_position, enemy.contact_damage):
+				break
+				
+	if _invulnerability_left > 0.0:
+		_invulnerability_left = maxf(0.0, _invulnerability_left - delta)
 	if is_on_floor() or _inherited_on_floor:
 		_double_jump_charged = true
 	if Input.is_action_just_pressed("jump" + action_suffix):
@@ -58,10 +80,15 @@ func _physics_process(delta: float) -> void:
 	# Fall.
 	velocity.y = minf(TERMINAL_VELOCITY, velocity.y + get_gravity().y * delta)
 
-	var direction := Input.get_axis("move_left" + action_suffix, "move_right" + action_suffix) * WALK_SPEED
-	velocity.x = move_toward(velocity.x, direction, ACCELERATION_SPEED * delta)
+	if _knockback_lock_left > 0.0:
+		# Let the initial knockback velocity carry the whole arc. Gravity is
+		# still applied every frame, so the path is a parabola.
+		_knockback_lock_left = maxf(0.0, _knockback_lock_left - delta)
+	else:
+		var direction := Input.get_axis("move_left" + action_suffix, "move_right" + action_suffix) * WALK_SPEED
+		velocity.x = move_toward(velocity.x, direction, ACCELERATION_SPEED * delta)
 
-	if not is_zero_approx(velocity.x):
+	if not _is_knockback and not is_zero_approx(velocity.x):
 		if velocity.x > 0.0:
 			sprite.scale.x = 1.0
 		else:
@@ -70,6 +97,8 @@ func _physics_process(delta: float) -> void:
 	floor_stop_on_slope = platform_detector.is_colliding()
 	move_and_slide()
 	_inherited_on_floor = false
+	if is_on_floor() and _is_knockback:
+		_is_knockback = false
 
 	var is_shooting: bool = false
 	if Input.is_action_just_pressed("shoot" + action_suffix):
@@ -136,6 +165,32 @@ func heal(amount: int) -> void:
 	health_changed.emit(health, max_health)
 
 
+## Called when this player's hurtbox enters an enemy damage area.
+## The horizontal velocity points away from the enemy; the upward velocity
+## plus the existing gravity produces the arc. Returns true when damage and
+## knockback were actually applied.
+func take_hit(source_position: Vector2, amount: int) -> bool:
+	if not _is_active or amount <= 0 or health <= 0:
+		return false
+	if _invulnerability_left > 0.0:
+		return false
+	var away_direction := signf(global_position.x - source_position.x)
+	if is_zero_approx(away_direction):
+		away_direction = -get_facing_direction()
+	take_damage(amount)
+	velocity.x = away_direction * knockback_horizontal_speed
+	velocity.y = -absf(knockback_upward_speed)
+	_is_knockback = true
+	_knockback_lock_left = knockback_control_lock
+	_invulnerability_left = hurt_invulnerability
+	_inherited_on_floor = false
+	return true
+
+
+func is_invulnerable() -> bool:
+	return _invulnerability_left > 0.0
+
+
 ## Everything needed to continue the current jump/fall on another Player node.
 ## Health and weapon cooldowns are intentionally not included: they stay with
 ## each suspended instance.
@@ -147,6 +202,8 @@ func capture_physics_state() -> Dictionary:
 		"double_jump_charged": _double_jump_charged,
 		"was_on_floor": is_on_floor() or _inherited_on_floor,
 		"camera_viewport": camera.custom_viewport,
+		"invulnerability_left": _invulnerability_left,
+		"knockback_lock_left": _knockback_lock_left,
 	}
 
 
@@ -158,6 +215,8 @@ func activate_from_state(state: Dictionary) -> void:
 	sprite.scale.x = float(state.get("facing", 1.0))
 	_double_jump_charged = bool(state.get("double_jump_charged", false))
 	_inherited_on_floor = bool(state.get("was_on_floor", false))
+	_invulnerability_left = float(state.get("invulnerability_left", 0.0))
+	_knockback_lock_left = float(state.get("knockback_lock_left", 0.0))
 	var saved_viewport: Viewport = state.get("camera_viewport") as Viewport
 	_activate(saved_viewport)
 
@@ -183,6 +242,7 @@ func suspend() -> void:
 	for shape in _body_shapes:
 		if is_instance_valid(shape):
 			shape.set_deferred("disabled", true)
+	_set_hurtbox_enabled(false)
 	var touch_ui := get_node_or_null(^"UI") as CanvasLayer
 	if touch_ui != null:
 		touch_ui.visible = false
@@ -202,6 +262,7 @@ func _activate(saved_viewport: Viewport) -> void:
 	for shape in _body_shapes:
 		if is_instance_valid(shape):
 			shape.set_deferred("disabled", false)
+	_set_hurtbox_enabled(true)
 	var touch_ui := get_node_or_null(^"UI") as CanvasLayer
 	if touch_ui != null:
 		touch_ui.visible = true
@@ -220,3 +281,25 @@ func _on_activated() -> void:
 
 func _on_deactivated() -> void:
 	pass
+
+
+func _set_hurtbox_enabled(enabled: bool) -> void:
+	if _hurtbox == null:
+		return
+	_hurtbox.set_deferred("monitoring", enabled)
+	if _hurtbox_shape != null:
+		_hurtbox_shape.set_deferred("disabled", not enabled)
+
+
+func _on_area_2d_area_entered(area: Area2D) -> void:
+	var enemy := area.get_parent() as Enemy
+	if enemy == null or not enemy.is_alive():
+		return
+
+	if not overlapping_enemies.has(enemy):
+		overlapping_enemies.append(enemy)
+
+func _on_area_2d_area_exited(area: Area2D) -> void:
+	var enemy := area.get_parent() as Enemy
+	if enemy != null:
+		overlapping_enemies.erase(enemy)

@@ -10,6 +10,8 @@ extends Area2D
 @export var hitbox_active_from: float = 0.03
 @export var hitbox_active_to: float = 0.16
 @export var hitbox_offset: float = 43.0
+## Same damage per hit as Bullet: Enemy.HIT_DAMAGE == 1.
+@export var damage: int = Enemy.HIT_DAMAGE
 
 @onready var _pivot: Node2D = $Pivot
 @onready var _hit_shape: CollisionShape2D = $CollisionShape2D
@@ -125,6 +127,6 @@ func _on_body_entered(body: Node2D) -> void:
 	if not is_instance_valid(enemy) or enemy in _already_hit:
 		return
 	_already_hit.append(enemy)
-	# Use the enemy's existing death entry point; it plays its destroy
-	# animation, clears its collision layer and frees itself at the end.
-	enemy.destroy()
+	# The enemy owns its hit points; five damage points trigger its existing
+	# destroy() death path. _already_hit limits one hit per enemy per swing.
+	enemy.take_damage(damage)

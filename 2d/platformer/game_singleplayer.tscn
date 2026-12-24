@@ -3,9 +3,11 @@
 [ext_resource type="Script" uid="uid://dwvlcsxdrm03l" path="res://game.gd" id="2"]
 [ext_resource type="PackedScene" uid="uid://cygtqanamu68e" path="res://level/level.tscn" id="3"]
 [ext_resource type="PackedScene" uid="uid://nhpj5cy87771" path="res://gui/pause_menu_singleplayer.tscn" id="4_x6l06"]
-[ext_resource type="PackedScene" path="res://player/player_blue.tscn" id="5_blue"]
+[ext_resource type="PackedScene" uid="uid://d2yl6e4oqvxib" path="res://player/player_blue.tscn" id="5_blue"]
 [ext_resource type="PackedScene" path="res://player/player_pink.tscn" id="6_pink"]
-[ext_resource type="Script" path="res://player/character_switcher.gd" id="7_switcher"]
+[ext_resource type="Script" uid="uid://cyv2rgt3oo2nk" path="res://player/character_switcher.gd" id="7_switcher"]
+[ext_resource type="Script" uid="uid://bek6ah4ehwbqo" path="res://player/energy_pool.gd" id="8_energy"]
+[ext_resource type="PackedScene" path="res://gui/energy_hud.tscn" id="9_energy_hud"]
 
 [node name="Game" type="Node" unique_id=924924404]
 process_mode = 3
@@ -13,31 +15,38 @@ script = ExtResource("2")
 
 [node name="Level" parent="." unique_id=1137818157 instance=ExtResource("3")]
 
-[node name="PlayerBlue" parent="Level" instance=ExtResource("5_blue")]
+[node name="PlayerBlue" parent="Level" unique_id=470739870 instance=ExtResource("5_blue")]
 z_index = 3
 position = Vector2(90, 636.5)
 scale = Vector2(1, 1)
 
-[node name="PlayerPink" parent="Level" instance=ExtResource("6_pink")]
+[node name="PlayerPink" parent="Level" unique_id=2048715524 instance=ExtResource("6_pink")]
 z_index = 3
 position = Vector2(90, 636.5)
 scale = Vector2(1, 1)
 
-[node name="CharacterSwitcher" type="Node" parent="Level"]
+[node name="CharacterSwitcher" type="Node" parent="Level" unique_id=1297284003]
 script = ExtResource("7_switcher")
 blue_player_path = NodePath("../PlayerBlue")
 pink_player_path = NodePath("../PlayerPink")
-start_with_blue = true
-switch_cooldown = 1.0
 
-[node name="SwitchCooldown" type="Timer" parent="Level/CharacterSwitcher"]
-wait_time = 1.0
+[node name="Energy" type="Node" parent="Level/CharacterSwitcher" unique_id=21152717]
+script = ExtResource("8_energy")
+
+[node name="RechargeTimer" type="Timer" parent="Level/CharacterSwitcher/Energy" unique_id=1903612255]
+wait_time = 5.0
+one_shot = true
+
+[node name="SwitchCooldown" type="Timer" parent="Level/CharacterSwitcher" unique_id=1966044535]
 one_shot = true
 
 [node name="InterfaceLayer" type="CanvasLayer" parent="." unique_id=837823649]
 layer = 100
 
+[node name="EnergyHUD" parent="InterfaceLayer" unique_id=16852236 instance=ExtResource("9_energy_hud")]
+
 [node name="PauseMenu" parent="InterfaceLayer" unique_id=1388998718 instance=ExtResource("4_x6l06")]
 
+[connection signal="ready" from="." to="." method="_on_ready"]
 [connection signal="coin_collected" from="Level/PlayerBlue" to="InterfaceLayer/PauseMenu" method="_on_coin_collected"]
 [connection signal="coin_collected" from="Level/PlayerPink" to="InterfaceLayer/PauseMenu" method="_on_coin_collected"]
