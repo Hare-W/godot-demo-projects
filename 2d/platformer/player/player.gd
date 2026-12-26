@@ -45,6 +45,7 @@ var _hurtbox_shape: CollisionShape2D
 var _invulnerability_left: float = 0.0
 var _knockback_lock_left: float = 0.0
 var _is_knockback := false
+var _is_ball_aiming: bool = false
 var overlapping_enemies: Array[Enemy] = []
 
 
@@ -63,6 +64,11 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _is_ball_aiming:
+		# Ball aim is a controlled pause for this player: no gravity, no input,
+		# no attacks and no hurt processing until CharacterSwitcher resolves it.
+		velocity = Vector2.ZERO
+		return
 	for enemy in overlapping_enemies:
 		if enemy.is_alive():
 			if take_hit(enemy.global_position, enemy.contact_damage):
@@ -104,6 +110,12 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("shoot" + action_suffix):
 		is_shooting = _perform_attack()
 
+	_update_character_animation(is_shooting)
+
+
+## Blue keeps the original AnimationPlayer/Sprite2D presentation. Pink
+## overrides this hook to drive its own AnimatedSprite2D.
+func _update_character_animation(is_shooting: bool) -> void:
 	var animation := get_new_animation(is_shooting)
 	if animation != animation_player.current_animation and shoot_timer.is_stopped():
 		if is_shooting:
@@ -170,7 +182,7 @@ func heal(amount: int) -> void:
 ## plus the existing gravity produces the arc. Returns true when damage and
 ## knockback were actually applied.
 func take_hit(source_position: Vector2, amount: int) -> bool:
-	if not _is_active or amount <= 0 or health <= 0:
+	if not _is_active or _is_ball_aiming or amount <= 0 or health <= 0:
 		return false
 	if _invulnerability_left > 0.0:
 		return false
@@ -188,7 +200,34 @@ func take_hit(source_position: Vector2, amount: int) -> bool:
 
 
 func is_invulnerable() -> bool:
-	return _invulnerability_left > 0.0
+	return _is_ball_aiming or _invulnerability_left > 0.0
+
+
+## Called by CharacterSwitcher when Tab begins the fused ball-aim ability.
+## The player is hidden and frozen in place: no gravity, no attacks, no hurt.
+func begin_ball_aim() -> bool:
+	if not _is_active or _is_ball_aiming:
+		return false
+	_is_ball_aiming = true
+	velocity = Vector2.ZERO
+	_knockback_lock_left = 0.0
+	_is_knockback = false
+	_inherited_on_floor = false
+	visible = false
+	_set_hurtbox_enabled(false)
+	var touch_ui := get_node_or_null(^"UI") as CanvasLayer
+	if touch_ui != null:
+		touch_ui.visible = false
+	_on_ball_aim_started()
+	return true
+
+
+func is_ball_aiming() -> bool:
+	return _is_ball_aiming
+
+
+func _on_ball_aim_started() -> void:
+	pass
 
 
 ## Everything needed to continue the current jump/fall on another Player node.
@@ -231,6 +270,9 @@ func activate() -> void:
 func suspend() -> void:
 	if not _is_active:
 		return
+	_is_ball_aiming = false
+	_is_knockback = false
+	overlapping_enemies.clear()
 	_on_deactivated()
 	_is_active = false
 	camera.enabled = false
@@ -254,6 +296,7 @@ func is_character_active() -> bool:
 
 func _activate(saved_viewport: Viewport) -> void:
 	_is_active = true
+	_is_ball_aiming = false
 	process_mode = Node.PROCESS_MODE_INHERIT
 	visible = true
 	set_physics_process(true)

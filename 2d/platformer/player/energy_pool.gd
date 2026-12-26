@@ -6,14 +6,17 @@ extends Node
 ## gain (for example a kill) cancels a pending recharge.
 
 signal energy_changed(current_energy: int, max_energy: int)
+signal enabled_changed(is_enabled: bool)
 
 @export var max_energy: int = 100
 @export var starting_energy: int = 100
 @export var kill_reward: int = 20
 @export var recharge_amount: int = 20
 @export var recharge_delay: float = 5.0
+@export var starts_enabled: bool = true
 
 var energy: int = 0
+var enabled: bool = false
 var _recharge_timer: Timer
 
 
@@ -28,29 +31,41 @@ func _ready() -> void:
 	if not _recharge_timer.timeout.is_connected(_on_recharge_timeout):
 		_recharge_timer.timeout.connect(_on_recharge_timeout)
 
-	energy = clampi(starting_energy, 0, max_energy)
-	# Existing enemies are registered immediately; future dynamically spawned
-	# enemies are picked up by node_added below.
-	for node in get_tree().get_nodes_in_group(&"enemies"):
-		if node is Enemy:
-			_connect_enemy(node as Enemy)
 	if not get_tree().node_added.is_connected(_on_node_added):
 		get_tree().node_added.connect(_on_node_added)
 
+	if starts_enabled:
+		enable_energy()
+	else:
+		energy = 0
+		energy_changed.emit(energy, max_energy)
+
+
+## Called by CharacterSwitcher after the fusion dialogue succeeds.
+## Before that the pool is inactive: no rewards, no spending, no recharging.
+func enable_energy() -> void:
+	if enabled:
+		return
+	enabled = true
+	energy = clampi(starting_energy, 0, max_energy)
+	for node in get_tree().get_nodes_in_group(&"enemies"):
+		if node is Enemy:
+			_connect_enemy(node as Enemy)
+	energy_changed.emit(energy, max_energy)
+	enabled_changed.emit(true)
 	if energy == 0:
 		_start_recharge()
-	energy_changed.emit(energy, max_energy)
 
 
 func can_afford(cost: int) -> bool:
-	return cost >= 0 and energy >= cost
+	return enabled and cost >= 0 and energy >= cost
 
 
 ## Deducts energy as an atomic check. Starts the recharge timer only if the
 ## resulting value is exactly zero. Returns false without side effects if the
 ## pool does not have enough energy.
 func spend(cost: int) -> bool:
-	if cost < 0 or energy < cost:
+	if not enabled or cost < 0 or energy < cost:
 		return false
 	if cost == 0:
 		return true
@@ -64,7 +79,7 @@ func spend(cost: int) -> bool:
 ## Adds energy, capped at max_energy. Any gain while the recharge timer is
 ## pending cancels that recharge because energy is no longer zero.
 func add_energy(amount: int) -> void:
-	if amount <= 0:
+	if not enabled or amount <= 0:
 		return
 	var previous := energy
 	energy = clampi(energy + amount, 0, max_energy)
@@ -101,7 +116,7 @@ func _on_recharge_timeout() -> void:
 
 
 func _on_node_added(node: Node) -> void:
-	if node is Enemy:
+	if enabled and node is Enemy:
 		_connect_enemy(node as Enemy)
 
 
@@ -111,4 +126,5 @@ func _connect_enemy(enemy: Enemy) -> void:
 
 
 func _on_enemy_died(_enemy: Enemy) -> void:
-	add_energy(kill_reward)
+	if enabled:
+		add_energy(kill_reward)

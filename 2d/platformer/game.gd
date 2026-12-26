@@ -3,10 +3,13 @@ extends Node
 
 
 @onready var _pause_menu := $InterfaceLayer/PauseMenu as PauseMenu
+@onready var _fusion_dialogue := get_node_or_null(^"FusionDialogue") as FusionDialogue
 
-@onready var enemy = $Level/Enemies/Enemy8
+@onready var enemy: Enemy = get_node_or_null(^"Level/Enemies/Enemy8") as Enemy
 
 func _unhandled_input(input_event: InputEvent) -> void:
+	if _fusion_dialogue != null and _fusion_dialogue.is_open():
+		return
 	if input_event.is_action_pressed(&"toggle_fullscreen"):
 		var mode := DisplayServer.window_get_mode()
 		if mode == DisplayServer.WINDOW_MODE_FULLSCREEN or \
@@ -27,8 +30,8 @@ func _unhandled_input(input_event: InputEvent) -> void:
 
 
 func _on_ready() -> void:
-	enemy.died.connect(_on_enemy_health_changed)
-	pass # Replace with function body.
+	if enemy != null and not enemy.died.is_connected(_on_enemy_health_changed):
+		enemy.died.connect(_on_enemy_health_changed)
 
 func _on_enemy_health_changed(enemy: Enemy):
 	print("enemy health changed")
