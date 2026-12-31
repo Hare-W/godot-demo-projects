@@ -1,0 +1,40 @@
+[gd_resource type="TileSet" format=3 uid="uid://6w2my0afodse"]
+
+[ext_resource type="Texture2D" uid="uid://expjhtvr1r1n" path="res://level/moon-graveyard/Tiles.png" id="1_jn7b7"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_jn7b7"]
+resource_name = "grass_ground"
+texture = ExtResource("1_jn7b7")
+8:1/size_in_atlas = Vector2i(6, 3)
+8:1/0 = 0
+8:1/0/texture_origin = Vector2i(-40, -16)
+8:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, 8, 88, 8, 88, 40, -8, 40)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_8cudx"]
+texture = ExtResource("1_jn7b7")
+10:5/size_in_atlas = Vector2i(10, 1)
+10:5/0 = 0
+10:5/0/texture_origin = Vector2i(-72, 0)
+16:2/size_in_atlas = Vector2i(2, 3)
+16:2/0 = 0
+16:2/0/texture_origin = Vector2i(-8, -16)
+14:3/size_in_atlas = Vector2i(2, 2)
+14:3/0 = 0
+14:3/0/texture_origin = Vector2i(-8, -8)
+10:6/size_in_atlas = Vector2i(10, 2)
+10:6/0 = 0
+10:6/0/texture_origin = Vector2i(-72, -8)
+10:6/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 152, -8, 152, 24, -8, 24)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_pujag"]
+texture = ExtResource("1_jn7b7")
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_lt0iy"]
+texture = ExtResource("1_jn7b7")
+
+[resource]
+physics_layer_0/collision_layer = 16
+sources/2 = SubResource("TileSetAtlasSource_jn7b7")
+sources/3 = SubResource("TileSetAtlasSource_8cudx")
+sources/4 = SubResource("TileSetAtlasSource_pujag")
+sources/5 = SubResource("TileSetAtlasSource_lt0iy")

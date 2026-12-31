@@ -7,6 +7,10 @@ extends RigidBody2D
 @onready var animation_player := $AnimationPlayer as AnimationPlayer
 
 
+func _ready() -> void:
+	add_to_group(&"bullets")
+
+
 func destroy() -> void:
 	animation_player.play(&"destroy")
 

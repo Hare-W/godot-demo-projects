@@ -41,7 +41,7 @@ offset_bottom = 50.0
 mouse_filter = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_hud")
-energy_pool_path = NodePath("../../Level/CharacterSwitcher/Energy")
+energy_pool_path = NodePath("../../Actors/CharacterSwitcher/Energy")
 
 [node name="Panel" type="PanelContainer" parent="."]
 layout_mode = 0

@@ -8,10 +8,11 @@ extends Node
 ## Fused ability flow:
 ##   1. Tab (switch_character): pay 20 energy, start the 1s cooldown, and let
 ##      the current character curl into an invincible, gravity-free ball.
-##   2. A direction chosen within 3s switches to the other character instantly
-##      and launches that character with forward velocity.
-##   3. If 3s pass without a direction, the switch still finishes (energy was
-##      already paid), but the new character gets no launch velocity.
+##   2. While aiming, holding directions only updates the preview arrow/angle.
+##      Releasing all directions returns the preview to zero.
+##   3. A second Tab confirms using the direction held at that moment. If the
+##      3s timer expires, it also confirms using the direction held then.
+##      No direction held at confirmation means switch with zero launch speed.
 
 signal active_player_changed(previous_player: Player, current_player: Player)
 signal fusion_ability_unlocked
@@ -31,6 +32,8 @@ var active_player: Player
 var energy_pool: EnergyPool
 var fusion_unlocked: bool = false
 var is_aiming_ball: bool = false
+## Current preview direction while aiming (zero means no direction is held).
+var aim_direction: Vector2 = Vector2.ZERO
 var last_launch_direction: Vector2 = Vector2.ZERO
 var _players: Array[Player] = []
 var _active_index: int = 0
@@ -80,7 +83,10 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"switch_character"):
-		try_switch()
+		if is_aiming_ball:
+			confirm_aim()
+		else:
+			try_switch()
 		get_viewport().set_input_as_handled()
 
 
@@ -120,6 +126,7 @@ func try_switch() -> bool:
 	energy_pool.spend(switch_cost)
 	_cooldown_timer.start(switch_cooldown)
 	is_aiming_ball = true
+	aim_direction = Vector2.ZERO
 	last_launch_direction = Vector2.ZERO
 	if _aim_ball != null:
 		_aim_ball.show_at(previous_player.global_position + Vector2(0.0, -14.0), _ball_color_for(previous_player))
@@ -132,9 +139,11 @@ func try_switch() -> bool:
 func _physics_process(_delta: float) -> void:
 	if not is_aiming_ball:
 		return
-	var direction := _read_aim_vector()
-	if not direction.is_zero_approx():
-		_complete_aim(direction)
+	# Direction input only changes the preview while aiming. The switch is
+	# confirmed by a second Tab or by the 3 second timer below.
+	aim_direction = _read_aim_vector()
+	if _aim_ball != null:
+		_aim_ball.set_aim_direction(aim_direction)
 
 
 ## WASD / arrows combine into eight directions through these actions.
@@ -163,11 +172,21 @@ func _read_aim_vector() -> Vector2:
 
 func _on_aim_timeout() -> void:
 	if is_aiming_ball:
-		_complete_aim(Vector2.ZERO)
+		# Timeout also commits the direction currently held, or zero if none.
+		_complete_aim(_read_aim_vector())
+
+
+## Second Tab while aiming: confirm the direction held right now. This does not
+## spend energy again; the cost and cooldown were already applied on first Tab.
+func confirm_aim() -> bool:
+	if not is_aiming_ball:
+		return false
+	_complete_aim(_read_aim_vector())
+	return true
 
 
 ## Finishes the ball phase: switches node instances and optionally launches.
-## direction == Vector2.ZERO means the 3s timeout path (no launch velocity).
+## direction == Vector2.ZERO means confirmation/timeout with no direction held.
 func _complete_aim(direction: Vector2) -> void:
 	if not is_aiming_ball:
 		return
@@ -176,6 +195,7 @@ func _complete_aim(direction: Vector2) -> void:
 		_aim_timer.stop()
 	if _aim_ball != null:
 		_aim_ball.hide_ball()
+	aim_direction = Vector2.ZERO
 
 	var previous_player: Player = _players[_active_index]
 	var next_index: int = 1 - _active_index
@@ -209,3 +229,8 @@ func _ball_color_for(player: Player) -> Color:
 
 func get_cooldown_remaining() -> float:
 	return _cooldown_timer.time_left if _cooldown_timer != null else 0.0
+
+
+## Used by LevelManager to update camera bounds for both persistent players.
+func get_players() -> Array[Player]:
+	return _players.duplicate()

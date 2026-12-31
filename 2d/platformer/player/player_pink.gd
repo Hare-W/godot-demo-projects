@@ -46,3 +46,7 @@ func _on_ball_aim_started() -> void:
 	super._on_ball_aim_started()
 	sword.cancel_attack()
 	animated_sprite.pause()
+
+
+func _on_level_transition() -> void:
+	sword.cancel_attack()

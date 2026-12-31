@@ -19,6 +19,7 @@ var _switcher: CharacterSwitcher
 var _pink_player: PlayerPink
 var _dialogue: FusionDialogue
 var _player_in_range: bool = false
+var _level_active: bool = true
 
 
 func _ready() -> void:
@@ -35,6 +36,22 @@ func _ready() -> void:
 	_show_npc_visual()
 
 
+## LevelManager calls this when the current level changes. The NPC belongs to
+## level 1 only; hiding the NPC also hides the parked PlayerPink visual.
+func set_level_active(active: bool) -> void:
+	_level_active = active
+	_player_in_range = false
+	_prompt.visible = false
+	set_physics_process(active)
+	set_process_unhandled_input(active)
+	if _switcher == null or _pink_player == null or _switcher.fusion_unlocked:
+		return
+	if active:
+		_show_npc_visual()
+	else:
+		_pink_player.visible = false
+
+
 func _show_npc_visual() -> void:
 	# CharacterSwitcher._ready() parked pink (hidden, process_mode disabled,
 	# collision layer/mask zero, hurtbox/shape disabled). Only make the node
@@ -49,7 +66,7 @@ func _show_npc_visual() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if _switcher == null or _switcher.fusion_unlocked:
+	if not _level_active or _switcher == null or _switcher.fusion_unlocked:
 		_player_in_range = false
 		_prompt.visible = false
 		return
@@ -65,7 +82,7 @@ func _physics_process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed(&"interact"):
 		return
-	if _switcher == null or _switcher.fusion_unlocked or not _player_in_range or _dialogue.is_open():
+	if not _level_active or _switcher == null or _switcher.fusion_unlocked or not _player_in_range or _dialogue.is_open():
 		return
 	if _dialogue.open():
 		_prompt.visible = false

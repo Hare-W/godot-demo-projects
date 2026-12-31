@@ -2,7 +2,115 @@
 
 [ext_resource type="PackedScene" uid="uid://dsqy8lxrpip13" path="res://player/player.tscn" id="1_base"]
 [ext_resource type="Script" uid="uid://cmdyx80munycx" path="res://player/player_blue.gd" id="2_blue"]
+[ext_resource type="Texture2D" uid="uid://clqupumvtda7u" path="res://assets/Legacy-Fantasy - High Forest 2.3/Character/Idle/Idle-Sheet.png" id="3_02mf7"]
+[ext_resource type="Texture2D" uid="uid://bmh1d508yhsc4" path="res://assets/Legacy-Fantasy - High Forest 2.3/Character/Run/Run-Sheet.png" id="4_j5enn"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bc3lv"]
+atlas = ExtResource("3_02mf7")
+region = Rect2(0, 0, 64, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c2qop"]
+atlas = ExtResource("3_02mf7")
+region = Rect2(64, 0, 64, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p6rw4"]
+atlas = ExtResource("3_02mf7")
+region = Rect2(128, 0, 64, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f6416"]
+atlas = ExtResource("3_02mf7")
+region = Rect2(192, 0, 64, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ushr1"]
+atlas = ExtResource("4_j5enn")
+region = Rect2(0, 0, 80, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o053w"]
+atlas = ExtResource("4_j5enn")
+region = Rect2(80, 0, 80, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dqrcm"]
+atlas = ExtResource("4_j5enn")
+region = Rect2(160, 0, 80, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xuuu8"]
+atlas = ExtResource("4_j5enn")
+region = Rect2(240, 0, 80, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c6rc5"]
+atlas = ExtResource("4_j5enn")
+region = Rect2(320, 0, 80, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sa1jp"]
+atlas = ExtResource("4_j5enn")
+region = Rect2(400, 0, 80, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wbitu"]
+atlas = ExtResource("4_j5enn")
+region = Rect2(480, 0, 80, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3qxxl"]
+atlas = ExtResource("4_j5enn")
+region = Rect2(560, 0, 80, 80)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_bc3lv"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bc3lv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c2qop")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p6rw4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f6416")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ushr1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o053w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dqrcm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xuuu8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c6rc5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sa1jp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wbitu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3qxxl")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 15.0
+}]
 
 [node name="PlayerBlue" unique_id=253109107 instance=ExtResource("1_base")]
 script = ExtResource("2_blue")
 max_health = 50
+
+[node name="Sprite2D" parent="." index="2" unique_id=202817017]
+visible = false
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." index="4" unique_id=2071599187]
+scale = Vector2(0.99999994, 0.99999994)
+sprite_frames = SubResource("SpriteFrames_bc3lv")
+animation = &"walk"
+frame_progress = 0.051201023

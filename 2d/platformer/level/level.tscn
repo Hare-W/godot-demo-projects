@@ -19,6 +19,7 @@
 [ext_resource type="Texture2D" uid="uid://dejfdvlpnwr3q" path="res://level/props/ground_flowers_1.webp" id="20"]
 [ext_resource type="Texture2D" uid="uid://juv5i2dnrlbl" path="res://level/props/vine_1.webp" id="21"]
 [ext_resource type="Texture2D" uid="uid://bhqeay3mivam5" path="res://level/props/vine_2.webp" id="22"]
+[ext_resource type="Script" uid="uid://dtswi5yuvahc" path="res://level/level.gd" id="23_level"]
 
 [sub_resource type="Animation" id="1"]
 resource_name = "move"
@@ -65,6 +66,7 @@ _data = {
 
 [node name="Level" type="Node2D" unique_id=312260147]
 process_mode = 1
+script = ExtResource("23_level")
 
 [node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=645843001]
 use_parent_material = true

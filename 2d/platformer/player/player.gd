@@ -5,7 +5,7 @@ extends CharacterBody2D
 signal coin_collected()
 signal health_changed(current_health: int, maximum_health: int)
 
-const WALK_SPEED = 300.0
+const WALK_SPEED = 200.0
 const ACCELERATION_SPEED = WALK_SPEED * 12
 const JUMP_VELOCITY = -725.0
 ## Maximum speed at which the player can fall.
@@ -227,6 +227,25 @@ func is_ball_aiming() -> bool:
 
 
 func _on_ball_aim_started() -> void:
+	pass
+
+
+## Called by LevelManager right after the active player has been moved into a
+## freshly loaded level. Health, energy and weapon cooldown timers are kept;
+## only transient per-level physics/reference state is reset.
+func prepare_for_level_transition(spawn_position: Vector2) -> void:
+	global_position = spawn_position
+	velocity = Vector2.ZERO
+	_knockback_lock_left = 0.0
+	_is_knockback = false
+	_inherited_on_floor = false
+	_double_jump_charged = false
+	_invulnerability_left = 0.0
+	overlapping_enemies.clear()
+	_on_level_transition()
+
+
+func _on_level_transition() -> void:
 	pass
 
 
